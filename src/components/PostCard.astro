@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, category, tags } = post.data;
+
+const categoryLabel = category === 'tech' ? '技术' : '心理学与生活';
+const badgeClass = category === 'tech' ? 'badge-tech' : 'badge-life';
+
+const formattedDate = pubDate.toLocaleDateString('zh-CN', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+---
+
+<a href={`/posts/${post.id}`} class="post-card">
+  <div class="post-card-meta">
+    <span class:list={['badge', badgeClass]}>{categoryLabel}</span>
+    <time datetime={pubDate.toISOString()}>{formattedDate}</time>
+  </div>
+  <h3 class="post-card-title">{title}</h3>
+  <p class="post-card-desc">{description}</p>
+  {
+    tags.length > 0 && (
+      <div class="tag-row">
+        {tags.map((tag) => (
+          <span class="tag-pill">#{tag}</span>
+        ))}
+      </div>
+    )
+  }
+</a>

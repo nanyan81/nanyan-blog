@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+
+const posts = (
+  await getCollection(
+    'posts',
+    ({ data }) => !data.draft && data.category === 'life'
+  )
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title="心理学与生活 · Nanyan Blog" description="心理学阅读、情绪觉察与生活随笔。">
+  <header class="page-head">
+    <span class="badge badge-life">心理学与生活</span>
+    <h1>觉察与生活随笔</h1>
+    <p>记录心理学阅读、内在探索与日常生活中值得停留的瞬间。</p>
+  </header>
+
+  {
+    posts.length > 0 ? (
+      <div class="post-list">
+        {posts.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+    ) : (
+      <p class="empty-tip">暂无文章，去 src/content/posts/ 写下第一篇随笔吧。</p>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .page-head h1 {
+    margin: 0.7rem 0 0.45rem;
+    font-size: 1.85rem;
+  }
+
+  .page-head p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .empty-tip {
+    color: var(--text-muted);
+  }
+</style>
