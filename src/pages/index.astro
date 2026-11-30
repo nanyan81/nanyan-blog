@@ -1,156 +1,32 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
-
-const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-
-const techCount = allPosts.filter((p) => p.data.category === 'tech').length;
-const lifeCount = allPosts.filter((p) => p.data.category === 'life').length;
+import CoverHero from '../components/CoverHero.astro';
 ---
 
-<BaseLayout title="Nanyan Blog · 技术与心理学/生活">
-  <section class="hero">
-    <p class="hero-kicker">PERSONAL SPACE</p>
-    <h1 class="hero-title">理性写代码，诚实看生活。</h1>
-    <p class="hero-desc">
-      这里是南言的个人博客。一半用来沉淀工程实践与技术思考，一半留给心理学阅读、情绪觉察与日常随笔。
-    </p>
-  </section>
-
-  <section class="columns-grid" aria-label="双栏目入口">
-    <a href="/tech" class="column-card column-tech">
-      <div class="column-top">
-        <span class="badge badge-tech">技术</span>
-        <span class="column-count">{techCount} 篇</span>
-      </div>
-      <h2>工程与技术笔记</h2>
-      <p>前端实践、工具链折腾、架构取舍与可复现的问题记录。</p>
-    </a>
-
-    <a href="/life" class="column-card column-life">
-      <div class="column-top">
-        <span class="badge badge-life">心理学与生活</span>
-        <span class="column-count">{lifeCount} 篇</span>
-      </div>
-      <h2>觉察与生活随笔</h2>
-      <p>心理学概念拆解、阅读笔记、关系与自我观察的缓慢书写。</p>
-    </a>
-  </section>
-
-  <section class="latest-section">
-    <div class="section-head">
-      <h2>最新文章</h2>
-      <span class="section-sub">共 {allPosts.length} 篇</span>
-    </div>
-    <div class="post-list">
-      {allPosts.map((post) => <PostCard post={post} />)}
-    </div>
-  </section>
-</BaseLayout>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="南言的个人空间 —— 记录技术实践，也书写心理学与生活随笔。"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Nanyan Blog</title>
+  </head>
+  <body>
+    <CoverHero />
+  </body>
+</html>
 
 <style>
-  .hero {
-    padding: 0.75rem 0 2.5rem;
-    border-bottom: 1px solid var(--border-subtle);
-    margin-bottom: 2.25rem;
-  }
-
-  .hero-kicker {
-    margin: 0 0 0.65rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.14em;
-    color: var(--text-muted);
-  }
-
-  .hero-title {
-    margin: 0 0 0.85rem;
-    font-size: clamp(1.85rem, 4vw, 2.5rem);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-  }
-
-  .hero-desc {
+  html,
+  body {
     margin: 0;
-    max-width: 620px;
-    color: var(--text-secondary);
-    font-size: 1.02rem;
-  }
-
-  .columns-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    margin-bottom: 2.75rem;
-  }
-
-  .column-card {
-    padding: 1.35rem 1.45rem;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    transition: transform 0.18s ease, border-color 0.18s ease;
-  }
-
-  .column-card:hover {
-    transform: translateY(-2px);
-  }
-
-  .column-tech:hover {
-    border-color: rgba(100, 168, 255, 0.45);
-  }
-
-  .column-life:hover {
-    border-color: rgba(216, 166, 108, 0.45);
-  }
-
-  .column-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.75rem;
-  }
-
-  .column-count {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-  }
-
-  .column-card h2 {
-    margin: 0 0 0.4rem;
-    font-size: 1.12rem;
-  }
-
-  .column-card p {
-    margin: 0;
-    font-size: 0.92rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-  }
-
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 1.1rem;
-  }
-
-  .section-head h2 {
-    margin: 0;
-    font-size: 1.22rem;
-  }
-
-  .section-sub {
-    font-size: 0.86rem;
-    color: var(--text-muted);
-  }
-
-  @media (max-width: 640px) {
-    .columns-grid {
-      grid-template-columns: 1fr;
-    }
+    width: 100%;
+    height: 100%;
+    background: #0f1218;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
   }
 </style>

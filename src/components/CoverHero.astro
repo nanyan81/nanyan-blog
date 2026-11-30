@@ -1,0 +1,149 @@
+---
+// 封面组件：保留第一版左右双图冷暖拼接 + 斜切渐变流动动画
+---
+
+<div class="hero">
+  <!-- 左侧暖色调背景图 -->
+  <div class="scene scene--warm">
+    <img src="/images/huachenyu-anime.png" alt="华晨宇在舞台上演唱" />
+  </div>
+
+  <!-- 右侧冷色调背景图（带流动斜切遮罩） -->
+  <div class="scene scene--cool">
+    <img src="/images/yato-fullbody.png" alt="夜斗全身插画" />
+  </div>
+
+  <!-- 居中封面大标题 -->
+  <div class="hero-content">
+    <h1 class="title">Yu's Blog</h1>
+  </div>
+
+  <!-- 底部入口按钮（已为后续悬浮音乐条预留底部空间） -->
+  <nav class="hero-links" aria-label="封面主导航">
+    <a href="/">Home</a>
+    <a href="/dashboard">Read my blog</a>
+    <a href="/about">About me</a>
+  </nav>
+</div>
+
+<style>
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    color: #fff;
+    background: #0f1218;
+  }
+
+  .scene {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 65%;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .scene--warm {
+    left: 0;
+  }
+
+  .scene--cool {
+    right: 0;
+    background: #252833;
+    z-index: 1;
+
+    -webkit-mask-image: linear-gradient(
+      var(--blend-angle),
+      transparent 18%,
+      #000 38%
+    );
+    mask-image: linear-gradient(
+      var(--blend-angle),
+      transparent 18%,
+      #000 38%
+    );
+    animation: edge-flow 4s ease-in-out infinite alternate;
+  }
+
+  .scene img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .scene--warm img {
+    object-fit: cover;
+    object-position: center 15%;
+  }
+
+  .scene--cool img {
+    object-fit: contain;
+    object-position: center bottom;
+    transform: scale(1.7);
+    transform-origin: center top;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(3rem, 9vw, 7rem);
+    line-height: 1.1;
+    white-space: nowrap;
+    text-shadow: 0 4px 28px rgb(0 0 0 / 18%);
+  }
+
+  .hero-content {
+    position: absolute;
+    z-index: 2;
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% - 32px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .hero-links {
+    position: absolute;
+    /* 底部留出空间给后续全站音乐悬浮条 */
+    bottom: 112px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 16px;
+    z-index: 2;
+  }
+
+  .hero-links a {
+    padding: 12px 24px;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 999px;
+    color: white;
+    text-decoration: none;
+    background: rgb(15 17 22 / 35%);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .hero-links a:hover {
+    background: rgb(15 17 22 / 60%);
+    transform: translateY(-2px);
+  }
+
+  @property --blend-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 90deg;
+  }
+
+  @keyframes edge-flow {
+    from {
+      --blend-angle: 90deg;
+    }
+
+    to {
+      --blend-angle: 100deg;
+    }
+  }
+</style>
