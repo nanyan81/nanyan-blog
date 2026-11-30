@@ -1,32 +1,8 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
 import CoverHero from '../components/CoverHero.astro';
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="南言的个人空间 —— 记录技术实践，也书写心理学与生活随笔。"
-    />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Nanyan Blog</title>
-  </head>
-  <body>
-    <CoverHero />
-  </body>
-</html>
-
-<style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    background: #0f1218;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
-      "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
-  }
-</style>
+<BaseLayout title="Nanyan Blog" isCover>
+  <CoverHero />
+</BaseLayout>

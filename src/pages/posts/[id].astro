@@ -16,7 +16,6 @@ const { title, description, pubDate, category, tags } = post.data;
 
 const isTech = category === 'tech';
 const categoryLabel = isTech ? '技术' : '心理学与生活';
-const categoryHref = isTech ? '/tech' : '/life';
 const badgeClass = isTech ? 'badge-tech' : 'badge-life';
 
 const formattedDate = pubDate.toLocaleDateString('zh-CN', {
@@ -29,12 +28,12 @@ const formattedDate = pubDate.toLocaleDateString('zh-CN', {
 <BaseLayout title={`${title} · Nanyan Blog`} description={description}>
   <article class="article-shell">
     <nav class="back-row">
-      <a href={categoryHref} class="back-link">← 返回{categoryLabel}</a>
+      <a href="/dashboard" class="back-link">← 返回 Dashboard</a>
     </nav>
 
     <header class="article-header">
       <div class="post-card-meta">
-        <a href={categoryHref} class:list={['badge', badgeClass]}>{categoryLabel}</a>
+        <span class:list={['badge', badgeClass]}>{categoryLabel}</span>
         <time datetime={pubDate.toISOString()}>{formattedDate}</time>
       </div>
       <h1 class="article-title">{title}</h1>
