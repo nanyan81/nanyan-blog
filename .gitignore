@@ -14,13 +14,15 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
-``
 
 # 项目目录说明
 project-dir-readme.md
 
-# Gemini 的要求规则
+# AI Agent 协作规则与本地草稿/任务单
 GEMINI.md
+AGENTS.md
+.scratch/
+docs/agents/
 
 # 个人的自我笔记
 notebook/
