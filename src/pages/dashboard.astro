@@ -1,76 +1,261 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
 
+// 读取所有非草稿文章并按发布日期倒序排列（任务单 02 将升级为按有效更新时间排序）
 const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
+
+// 预留三大分类视觉映射（待任务单 02 将 Schema 正式迁移为 psychology / cs / essays）
+type DisplayCategory = 'psychology' | 'cs' | 'essays';
+
+const toDisplayCategory = (raw: string): DisplayCategory => {
+  if (raw === 'tech' || raw === 'cs') return 'cs';
+  if (raw === 'essays') return 'essays';
+  return 'psychology';
+};
+
+// 三大分类视觉配置：左暖（心理学·琥珀金）、右冷（计算机·冰青蓝）、中间交融（随笔·暮色紫）
+const categoryMeta: Record<
+  DisplayCategory,
+  {
+    label: string;
+    badge: string;
+    cardHover: string;
+    glow: string;
+  }
+> = {
+  psychology: {
+    label: '心理学',
+    badge: 'bg-amber-400/12 text-amber-300 border-amber-300/25',
+    cardHover: 'hover:border-amber-300/45',
+    glow: 'bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.16),transparent_62%)]',
+  },
+  cs: {
+    label: '计算机',
+    badge: 'bg-sky-400/12 text-sky-300 border-sky-300/25',
+    cardHover: 'hover:border-sky-400/45',
+    glow: 'bg-[radial-gradient(circle_at_top_right,rgba(56,189,248,0.16),transparent_62%)]',
+  },
+  essays: {
+    label: '随笔',
+    badge: 'bg-violet-400/12 text-violet-300 border-violet-300/25',
+    cardHover: 'hover:border-violet-400/45',
+    glow: 'bg-[radial-gradient(circle_at_top_right,rgba(167,139,250,0.16),transparent_62%)]',
+  },
+};
+
+const filterTabs = [
+  { key: 'all', label: '全部', dot: '' },
+  { key: 'psychology', label: '心理学', dot: 'bg-amber-300' },
+  { key: 'cs', label: '计算机', dot: 'bg-sky-400' },
+  { key: 'essays', label: '随笔', dot: 'bg-violet-300' },
+] as const;
 ---
 
-<BaseLayout title="Dashboard · Nanyan Blog">
-  <section class="hero">
-    <p class="hero-kicker">PERSONAL SPACE</p>
-    <h1 class="hero-title font-bold">理性写代码，诚实看生活。</h1>
-    <p class="hero-desc">
-      这里是南言的个人博客。一半用来沉淀工程实践与技术思考，一半留给心理学阅读、情绪觉察与日常随笔。
-    </p>
-  </section>
+<BaseLayout title="Dashboard · Nanyan Blog" wide>
+  <div class="grid grid-cols-1 lg:grid-cols-[268px_minmax(0,1fr)] gap-10 items-start pt-2">
+    {/* 左栏：无框呼吸感个人名片（桌面端滚动时吸顶停留） */}
+    <aside class="lg:sticky lg:top-24 lg:pr-8 relative">
+      {/* 右侧冷暖渐变细分割线 */}
+      <div
+        class="hidden lg:block absolute right-0 top-2 bottom-2 w-px bg-gradient-to-b from-[#f08c5b]/35 via-white/10 to-[#58a6ff]/35"
+        aria-hidden="true"
+      />
 
-  <section class="latest-section">
-    <div class="section-head">
-      <h2 class="font-semibold">最新文章</h2>
-      <span class="section-sub">共 {allPosts.length} 篇</span>
-    </div>
-    <div class="post-list">
-      {allPosts.map((post) => <PostCard post={post} />)}
-    </div>
-  </section>
+      {/* 圆形头像框（后续可将 src 替换为 /images/avatar.png） */}
+      <div class="inline-flex rounded-full p-[2px] bg-gradient-to-tr from-[#f08c5b]/80 to-[#58a6ff]/80 mb-5">
+        <img
+          src="/images/huachenyu-anime.png"
+          alt="南言头像"
+          class="h-20 w-20 rounded-full object-cover object-[center_16%] ring-4 ring-[#0f1218]"
+        />
+      </div>
+
+      <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-500">
+        NANYAN · GARDEN
+      </p>
+      <h1 class="mt-1.5 text-xl font-bold tracking-tight text-slate-100">
+        理性写代码，<br />诚实看生活。
+      </h1>
+
+      <p class="mt-3.5 text-[13.5px] leading-relaxed text-slate-400">
+        这里是南言的安静角落。写计算机与工程复盘，也写心理学笔记与生活里的细微觉察。
+      </p>
+
+      <div class="mt-6 flex items-center gap-4 text-xs font-medium text-slate-400">
+        <a
+          href="https://github.com/nanyan81"
+          target="_blank"
+          rel="noreferrer"
+          class="hover:text-sky-300 transition-colors"
+        >
+          GitHub ↗
+        </a>
+        <span class="text-slate-700">·</span>
+        <a href="/about" class="hover:text-amber-300 transition-colors">
+          关于这里 →
+        </a>
+      </div>
+    </aside>
+
+    {/* 右栏：彩点胶囊筛选栏 + 右上角冷暖光晕画廊卡片 */}
+    <section data-dashboard-filter>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div
+          class="flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="文章分类筛选"
+        >
+          {filterTabs.map((tab, idx) => (
+            <button
+              type="button"
+              data-filter-btn={tab.key}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              data-active-class="bg-white/14 text-white border-white/25 shadow-[0_0_16px_rgba(255,255,255,0.08)]"
+              data-inactive-class="bg-[#141822]/80 text-slate-400 border-white/8 hover:text-slate-200 hover:border-white/15"
+              class:list={[
+                'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer',
+                idx === 0
+                  ? 'bg-white/14 text-white border-white/25 shadow-[0_0_16px_rgba(255,255,255,0.08)]'
+                  : 'bg-[#141822]/80 text-slate-400 border-white/8 hover:text-slate-200 hover:border-white/15',
+              ]}
+            >
+              {tab.dot && <span class:list={['h-1.5 w-1.5 rounded-full', tab.dot]} />}
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <span class="rounded-full border border-white/8 bg-[#141822] px-3 py-1 font-mono text-[11px] text-slate-400">
+          共 <span data-post-count>{allPosts.length}</span> 篇内容
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        {allPosts.map((post) => {
+          const categoryKey = toDisplayCategory(post.data.category);
+          const meta = categoryMeta[categoryKey];
+          const formattedDate = post.data.pubDate.toLocaleDateString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          });
+
+          return (
+            <a
+              href={`/posts/${post.id}`}
+              data-post-item={categoryKey}
+              class:list={[
+                'group relative block overflow-hidden rounded-2xl border border-white/10 bg-[#141822]/90 p-6 transition-all duration-300 hover:-translate-y-0.5',
+                meta.cardHover,
+              ]}
+            >
+              {/* 右上角分类色彩径向光晕：平时微弱，悬停晕开 */}
+              <div
+                class:list={[
+                  'pointer-events-none absolute inset-0 opacity-35 group-hover:opacity-100 transition-opacity duration-300',
+                  meta.glow,
+                ]}
+                aria-hidden="true"
+              />
+
+              <div class="relative z-10">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                  <span
+                    class:list={[
+                      'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                      meta.badge,
+                    ]}
+                  >
+                    {meta.label}
+                  </span>
+                  <time
+                    datetime={post.data.pubDate.toISOString()}
+                    class="font-mono text-xs text-slate-500"
+                  >
+                    {formattedDate}
+                  </time>
+                </div>
+
+                <h2 class="text-lg font-semibold text-slate-100 group-hover:text-white transition-colors">
+                  {post.data.title}
+                </h2>
+
+                <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                  {post.data.description}
+                </p>
+
+                <div class="mt-4 pt-3.5 border-t border-white/6 flex items-center justify-between gap-3">
+                  <div class="flex flex-wrap gap-1.5">
+                    {post.data.tags.map((tag) => (
+                      <span class="text-[11px] text-slate-500">#{tag}</span>
+                    ))}
+                  </div>
+                  <span class="text-xs font-medium text-slate-400 group-hover:text-slate-100 transition-colors shrink-0">
+                    阅读全文 →
+                  </span>
+                </div>
+              </div>
+            </a>
+          );
+        })}
+
+        <p
+          data-empty-state
+          hidden
+          class="rounded-2xl border border-dashed border-white/10 bg-[#141822]/50 py-12 text-center text-sm text-slate-500"
+        >
+          该分类下暂无已发布文章。
+        </p>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
 
-<style>
-  .hero {
-    padding: 0.75rem 0 2.5rem;
-    border-bottom: 1px solid var(--border-subtle);
-    margin-bottom: 2.25rem;
+<script>
+  // 监听分类按钮点击实现无刷新筛选，并在 ClientRouter 切页后安全重绑
+  function initDashboardFilter() {
+    const scope = document.querySelector<HTMLElement>('[data-dashboard-filter]');
+    if (!scope || scope.dataset.bound === 'true') return;
+    scope.dataset.bound = 'true';
+
+    const buttons = scope.querySelectorAll<HTMLButtonElement>('[data-filter-btn]');
+    const items = scope.querySelectorAll<HTMLElement>('[data-post-item]');
+    const countEl = scope.querySelector<HTMLElement>('[data-post-count]');
+    const emptyEl = scope.querySelector<HTMLElement>('[data-empty-state]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.filterBtn || 'all';
+
+        buttons.forEach((b) => {
+          const activeClasses = (b.dataset.activeClass || '').split(' ').filter(Boolean);
+          const inactiveClasses = (b.dataset.inactiveClass || '').split(' ').filter(Boolean);
+          const isCurrent = b === btn;
+          b.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+          if (isCurrent) {
+            b.classList.remove(...inactiveClasses);
+            b.classList.add(...activeClasses);
+          } else {
+            b.classList.remove(...activeClasses);
+            b.classList.add(...inactiveClasses);
+          }
+        });
+
+        let visibleCount = 0;
+        items.forEach((item) => {
+          const match = selected === 'all' || item.dataset.postItem === selected;
+          item.hidden = !match;
+          if (match) visibleCount++;
+        });
+
+        if (countEl) countEl.textContent = String(visibleCount);
+        if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      });
+    });
   }
 
-  .hero-kicker {
-    margin: 0 0 0.65rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.14em;
-    color: var(--text-muted);
-  }
-
-  .hero-title {
-    margin: 0 0 0.85rem;
-    font-size: clamp(1.85rem, 4vw, 2.5rem);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-  }
-
-  .hero-desc {
-    margin: 0;
-    max-width: 620px;
-    color: var(--text-secondary);
-    font-size: 1.02rem;
-  }
-
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 1.1rem;
-  }
-
-  .section-head h2 {
-    margin: 0;
-    font-size: 1.22rem;
-  }
-
-  .section-sub {
-    font-size: 0.86rem;
-    color: var(--text-muted);
-  }
-</style>
+  document.addEventListener('astro:page-load', initDashboardFilter);
+</script>
