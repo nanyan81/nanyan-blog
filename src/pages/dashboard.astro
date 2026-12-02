@@ -55,48 +55,65 @@ const filterTabs = [
 ---
 
 <BaseLayout title="Dashboard · Nanyan Blog" wide>
-  <div class="grid grid-cols-1 lg:grid-cols-[268px_minmax(0,1fr)] gap-10 items-start pt-2">
-    {/* 左栏：无框呼吸感个人名片（桌面端滚动时吸顶停留） */}
-    <aside class="lg:sticky lg:top-24 lg:pr-8 relative">
-      {/* 右侧冷暖渐变细分割线 */}
+  <div class="grid grid-cols-1 lg:grid-cols-[312px_minmax(0,1fr)] gap-8 items-start">
+    {/* 左栏：方案 C · 带 100° 斜切冷暖暗纹的工作室个人名片 */}
+    <aside class="lg:sticky lg:top-24 relative rounded-2xl border border-white/12 bg-[#141822] p-6 overflow-hidden shadow-[0_18px_44px_rgba(0,0,0,0.4)]">
+      {/* 100deg 斜切双色暗纹（致敬封面斜切光影） */}
       <div
-        class="hidden lg:block absolute right-0 top-2 bottom-2 w-px bg-gradient-to-b from-[#f08c5b]/35 via-white/10 to-[#58a6ff]/35"
+        class="pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,rgba(240,140,91,0.11)_0%,rgba(240,140,91,0.03)_42%,rgba(88,166,255,0.12)_100%)]"
         aria-hidden="true"
       />
 
-      {/* 圆形头像框（后续可将 src 替换为 /images/avatar.png） */}
-      <div class="inline-flex rounded-full p-[2px] bg-gradient-to-tr from-[#f08c5b]/80 to-[#58a6ff]/80 mb-5">
-        <img
-          src="/images/huachenyu-anime.png"
-          alt="南言头像"
-          class="h-20 w-20 rounded-full object-cover object-[center_16%] ring-4 ring-[#0f1218]"
-        />
-      </div>
+      <div class="relative z-10">
+        {/* 头像 + 名字横向排版（后续可将 src 替换为 /images/avatar.png） */}
+        <div class="flex items-center gap-3.5">
+          <div class="rounded-full p-[2px] bg-gradient-to-tr from-[#f08c5b] to-[#58a6ff] shrink-0">
+            <img
+              src="/images/huachenyu-anime.png"
+              alt="南言头像"
+              class="h-15 w-15 rounded-full object-cover object-[center_16%]"
+            />
+          </div>
+          <div>
+            <h1 class="text-base font-bold text-white">Nanyan · 南言</h1>
+            <p class="text-xs text-slate-400 mt-0.5">Code · Mind · Essays</p>
+          </div>
+        </div>
 
-      <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-500">
-        NANYAN · GARDEN
-      </p>
-      <h1 class="mt-1.5 text-xl font-bold tracking-tight text-slate-100">
-        理性写代码，<br />诚实看生活。
-      </h1>
+        <blockquote class="mt-4 rounded-xl border border-white/8 bg-[#0f1218]/65 px-3.5 py-2.5 text-[13px] font-medium text-slate-200">
+          “理性写代码，诚实看生活。”
+        </blockquote>
 
-      <p class="mt-3.5 text-[13.5px] leading-relaxed text-slate-400">
-        这里是南言的安静角落。写计算机与工程复盘，也写心理学笔记与生活里的细微觉察。
-      </p>
+        <p class="mt-3 text-[13px] leading-relaxed text-slate-400">
+          记录前端与工程搭建，也把心理学阅读与日常情绪观察认真写下来。
+        </p>
 
-      <div class="mt-6 flex items-center gap-4 text-xs font-medium text-slate-400">
-        <a
-          href="https://github.com/nanyan81"
-          target="_blank"
-          rel="noreferrer"
-          class="hover:text-sky-300 transition-colors"
-        >
-          GitHub ↗
-        </a>
-        <span class="text-slate-700">·</span>
-        <a href="/about" class="hover:text-amber-300 transition-colors">
-          关于这里 →
-        </a>
+        {/* 三大领域迷你色卡 */}
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-400/10 px-2.5 py-0.5 text-[11px] text-amber-200">
+            <span class="h-1.5 w-1.5 rounded-full bg-amber-300" />心理学
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-400/20 bg-sky-400/10 px-2.5 py-0.5 text-[11px] text-sky-200">
+            <span class="h-1.5 w-1.5 rounded-full bg-sky-400" />计算机
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-400/20 bg-violet-400/10 px-2.5 py-0.5 text-[11px] text-violet-200">
+            <span class="h-1.5 w-1.5 rounded-full bg-violet-300" />随笔
+          </span>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+          <a
+            href="https://github.com/nanyan81"
+            target="_blank"
+            rel="noreferrer"
+            class="text-slate-300 hover:text-white transition-colors"
+          >
+            GitHub 主页 ↗
+          </a>
+          <a href="/about" class="text-slate-400 hover:text-white transition-colors">
+            关于本站 →
+          </a>
+        </div>
       </div>
     </aside>
 
